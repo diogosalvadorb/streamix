@@ -124,7 +124,7 @@ export function CatalogBrowser({
         </div>
         <span className="text-muted hidden items-center gap-1.5 text-xs lg:flex">
           <span className="bg-accent size-1.5 rounded-full" />
-          {catalog.demo ? "Prévia do Streamix" : "Atualizado recentemente"}
+          Atualizado recentemente
         </span>
       </div>
       <div className="mt-5 lg:hidden">
@@ -153,7 +153,7 @@ export function CatalogBrowser({
             <strong className="text-foreground">
               {formatViewers(totalViewers)}
             </strong>{" "}
-            assistindo{catalog.demo ? " · demo" : ""}
+            assistindo
           </span>
         </div>
         <span
@@ -297,7 +297,7 @@ export function CatalogBrowser({
         </span>
         <span className="text-subtle flex items-center gap-1.5">
           <span className="bg-accent size-1.5 rounded-full" />
-          {catalog.demo ? "Demo" : "Agora"}
+          Agora
         </span>
       </div>
       {(filters.query ||

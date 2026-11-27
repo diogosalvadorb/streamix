@@ -149,9 +149,6 @@ export function WatchView({
                   ? "Inglês"
                   : "Outro idioma"}
             </span>
-            <span className="border-control-border bg-control hidden rounded-lg border px-3 py-2.5 text-sm lg:inline">
-              Competitivo
-            </span>
             <span className="text-muted ml-auto hidden text-xs xl:inline">
               {formatViewers(stream.viewers)} assistindo ·{" "}
               {formatDuration(stream.startedAt, catalog.updatedAt)}

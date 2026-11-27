@@ -12,24 +12,24 @@ Agregador de lives da Twitch, YouTube e Kick, implementado em Next.js App Router
 
 A identidade visual segue o Doop: Inter, fundo escuro, acento lima, navegação inferior no mobile e sidebar no desktop. Os estilos usam Tailwind diretamente nos TSX, sem shadcn/ui. A configuração do Prettier segue o exemplo do Helpdesk Lab, com `prettier-plugin-tailwindcss` e sem opções adicionais.
 
-## Demonstração e integrações reais
+## Integrações reais
 
-Por padrão, a aplicação funciona em modo de demonstração, sem credenciais. Os canais, números e prévias são ilustrativos e identificados na interface. O botão de reprodução abre um trailer oficial de VALORANT no YouTube; ele não representa uma live real nem uma transmissão dos canais fictícios. O chat da demonstração também é ilustrativo.
+A aplicação consulta exclusivamente dados reais das plataformas. Não há catálogo fictício, vídeo de demonstração nem mensagens simuladas de chat. Fontes sem credenciais ou indisponíveis são identificadas na interface e não geram resultados artificiais.
 
-Para consultar as APIs reais, copie `.env.example` para `.env.local`, preencha as credenciais e defina `STREAMIX_DATA_MODE=live`. Reinicie o servidor após alterar o ambiente.
+Copie `.env.example` para `.env.local` apenas na configuração inicial e preencha as credenciais. Se o arquivo local já existir, edite-o sem sobrescrevê-lo. Reinicie o servidor após alterar o ambiente. Nunca coloque chaves reais no `.env.example`, pois ele é versionado.
 
 ```powershell
 Copy-Item .env.example .env.local
 ```
 
-| Variável                                    | Uso                                                                                   |
-| ------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `STREAMIX_DATA_MODE`                        | `demo` por padrão; `live` para consultar as plataformas                               |
-| `TWITCH_CLIENT_ID` / `TWITCH_CLIENT_SECRET` | Aplicação Twitch; token de aplicação obtido no servidor                               |
-| `YOUTUBE_API_KEY`                           | Chave com YouTube Data API v3 habilitada                                              |
-| `KICK_ACCESS_TOKEN`                         | Token de aplicação Kick com acesso às categorias e livestreams; renove quando expirar |
+| Variável                                    | Uso                                                                                    |
+| ------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `TWITCH_CLIENT_ID` / `TWITCH_CLIENT_SECRET` | Aplicação Twitch; token de aplicação obtido no servidor                                |
+| `YOUTUBE_API_KEY`                           | Chave com YouTube Data API v3 habilitada                                               |
+| `KICK_CLIENT_ID` / `KICK_CLIENT_SECRET`     | Aplicação Kick; token obtido e renovado automaticamente no servidor                    |
+| `KICK_ACCESS_TOKEN`                         | Alternativa opcional às credenciais Kick; deve ser renovado manualmente quando expirar |
 
-As credenciais permanecem no servidor. As fontes são consultadas em paralelo; falhas ou credenciais ausentes deixam as outras funcionando. O modo real nunca substitui falhas por canais fictícios. A aplicação oferece carregamento, resultado vazio, fonte indisponível, transmissão indisponível e alternativa para abrir na origem.
+As credenciais permanecem no servidor. As fontes são consultadas em paralelo; falhas ou credenciais ausentes deixam as outras funcionando. A aplicação oferece carregamento, resultado vazio, fonte indisponível, transmissão indisponível e alternativa para abrir na origem. Quando Client ID e Client Secret da Kick estão configurados, eles têm preferência sobre o token manual.
 
 Limites das integrações:
 
@@ -38,11 +38,11 @@ Limites das integrações:
 - Kick: API v2, até 1.000 resultados por consulta. A API retorna lives por início; a aplicação ordena a seleção por espectadores.
 - O catálogo é reutilizado por 60 segundos; os filtros refinam os resultados recebidos, sem garantir cobertura de todas as lives existentes. “Carregar mais” revela a seleção já obtida, sem paginação remota adicional.
 - Players e chats obedecem às restrições das plataformas, autenticação, disponibilidade e bloqueios do navegador. O player Twitch exige `parent` com o hostname atual e dimensões mínimas de 400 × 300; em telas menores, use a alternativa de origem. O chat Kick abre na origem.
-- Os adaptadores reais foram implementados com base nas referências abaixo, mas precisam de validação com credenciais reais. Nenhuma credencial foi criada ou copiada do Helpdesk Lab.
+- A reprodução e o login nos chats dependem dos serviços de origem; uma resposta válida da API não garante que um embed esteja disponível em todos os navegadores.
 
 Referências: [Twitch API](https://dev.twitch.tv/docs/api/reference/streams), [Twitch embed](https://dev.twitch.tv/docs/embed/video-and-clips/), [YouTube search.list](https://developers.google.com/youtube/v3/docs/search/list), [Kick API v2](https://api.kick.com/swagger/index.html) e [Kick embed](https://help.kick.com/en/articles/8010826-how-to-embed-your-kick-livestream).
 
-As imagens de prévia e os ícones de plataforma foram obtidos das URLs do próprio design e armazenados em `public/`. São referências visuais de demonstração; o catálogo real usa as miniaturas fornecidas pelas APIs.
+As miniaturas são fornecidas pelas APIs; imagens indisponíveis recebem um marcador neutro. Os ícones de plataforma estão em `public/platforms/`.
 
 ## Skills locais
 
@@ -71,7 +71,7 @@ npm ci
 npm run dev
 ```
 
-Acesse http://localhost:3000. O modo demo não exige banco nem credenciais. A compilação precisa de acesso ao Google Fonts para carregar Inter pelo next/font.
+Acesse http://localhost:3000. Configure as credenciais em `.env.local` para obter transmissões das plataformas. Não é necessário banco de dados. A compilação precisa de acesso ao Google Fonts para carregar Inter pelo next/font.
 
 ## Comandos
 
@@ -97,7 +97,7 @@ O loader @tailwindcss/turbopack já está configurado no Next.js. O Prettier ord
 - public/: arquivos estáticos.
 - components/: componentes compartilhados, quando necessários.
 - lib/: utilitários compartilhados, quando necessários.
-- data/: catálogo normalizado, dados demonstrativos e adaptadores das plataformas, restritos ao servidor.
+- data/: catálogo normalizado e adaptadores das plataformas, restritos ao servidor.
 - actions/: atualização do catálogo e invalidação do cache no servidor.
 - tests/: testes de comportamento dos filtros e das URLs.
 

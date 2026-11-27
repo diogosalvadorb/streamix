@@ -1,5 +1,7 @@
 import "server-only";
 
+import { cacheLife } from "next/cache";
+
 import { imageUrl, requestJson } from "@/data/providers/http";
 import { categories, type CategoryId, type Stream } from "@/lib/streams";
 
@@ -15,10 +17,47 @@ interface KickStream {
   language_code: string;
 }
 
+async function getToken() {
+  "use cache";
+  const hasCredentials =
+    process.env.KICK_CLIENT_ID && process.env.KICK_CLIENT_SECRET;
+  if (!hasCredentials) {
+    cacheLife({ stale: 0, revalidate: 1800, expire: 3500 });
+    if (!process.env.KICK_ACCESS_TOKEN)
+      throw new Error("Kick credentials missing");
+    return process.env.KICK_ACCESS_TOKEN;
+  }
+  const token = await requestJson<{ access_token: string; expires_in: number }>(
+    "https://id.kick.com/oauth/token",
+    {
+      method: "POST",
+      body: new URLSearchParams({
+        client_id: process.env.KICK_CLIENT_ID!,
+        client_secret: process.env.KICK_CLIENT_SECRET!,
+        grant_type: "client_credentials",
+      }),
+    },
+  );
+  if (
+    !token.access_token ||
+    !Number.isFinite(token.expires_in) ||
+    token.expires_in <= 60
+  )
+    throw new Error("Invalid Kick token response");
+  const lifetime = Math.floor(token.expires_in - 60);
+  cacheLife({
+    stale: 0,
+    revalidate: Math.min(1800, lifetime),
+    expire: lifetime,
+  });
+  return token.access_token;
+}
+
 export async function getKickStreams(
   categoryId: CategoryId | "todas",
 ): Promise<Stream[]> {
-  const headers = { Authorization: `Bearer ${process.env.KICK_ACCESS_TOKEN}` };
+  const token = await getToken();
+  const headers = { Authorization: `Bearer ${token}` };
   const selected = categories.filter(
     (category) => categoryId === "todas" || category.id === categoryId,
   );
@@ -68,7 +107,6 @@ export async function getKickStreams(
         startedAt: item.started_at,
         thumbnail: imageUrl(item.thumbnail),
         verified: false,
-        demo: false,
       },
     ];
   });

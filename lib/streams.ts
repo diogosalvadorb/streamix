@@ -58,7 +58,6 @@ export interface Stream {
   startedAt: string;
   thumbnail: string;
   verified: boolean;
-  demo: boolean;
 }
 
 export interface SourceStatus {
@@ -69,7 +68,6 @@ export interface SourceStatus {
 export interface Catalog {
   streams: Stream[];
   sources: SourceStatus[];
-  demo: boolean;
   updatedAt: string;
   limited: boolean;
 }
@@ -106,12 +104,6 @@ export function channelKey(stream: Pick<Stream, "platform" | "channel">) {
 }
 
 export function sourceUrl(stream: Stream) {
-  if (stream.demo)
-    return {
-      twitch: "https://www.twitch.tv/directory",
-      youtube: "https://www.youtube.com/gaming",
-      kick: "https://kick.com/browse",
-    }[stream.platform];
   if (stream.platform === "youtube")
     return `https://www.youtube.com/watch?v=${encodeURIComponent(stream.id)}`;
   return `https://${stream.platform === "twitch" ? "www.twitch.tv" : "kick.com"}/${encodeURIComponent(stream.channel)}`;

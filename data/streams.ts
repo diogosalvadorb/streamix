@@ -2,7 +2,6 @@ import "server-only";
 
 import { cacheLife, cacheTag } from "next/cache";
 
-import { getDemoStreams } from "@/data/demo-streams";
 import { getKickStreams } from "@/data/providers/kick";
 import { getTwitchStreams } from "@/data/providers/twitch";
 import { getYoutubeStreams } from "@/data/providers/youtube";
@@ -11,7 +10,6 @@ import {
   type CategoryId,
   getCategory,
   type Platform,
-  platforms,
   type Stream,
 } from "@/lib/streams";
 
@@ -24,15 +22,6 @@ export async function getCatalog(
     requestedCategory === "todas" ? "todas" : getCategory(requestedCategory).id;
   cacheTag(`catalog:${category}`);
   const updatedAt = new Date().toISOString();
-  if (process.env.STREAMIX_DATA_MODE !== "live") {
-    return {
-      streams: getDemoStreams(updatedAt),
-      sources: platforms.map((platform) => ({ platform, state: "ok" })),
-      demo: true,
-      updatedAt,
-      limited: false,
-    };
-  }
   const providers = [
     {
       platform: "twitch" as const,
@@ -48,7 +37,10 @@ export async function getCatalog(
     },
     {
       platform: "kick" as const,
-      configured: Boolean(process.env.KICK_ACCESS_TOKEN),
+      configured: Boolean(
+        process.env.KICK_ACCESS_TOKEN ||
+        (process.env.KICK_CLIENT_ID && process.env.KICK_CLIENT_SECRET),
+      ),
       load: getKickStreams,
     },
   ];
@@ -76,7 +68,6 @@ export async function getCatalog(
           ? "error"
           : "ok",
     })),
-    demo: false,
     updatedAt,
     limited: true,
   };

@@ -79,7 +79,6 @@ export async function getTwitchStreams(
             .replace("{height}", "360"),
         ),
         verified: false,
-        demo: false,
       },
     ];
   });

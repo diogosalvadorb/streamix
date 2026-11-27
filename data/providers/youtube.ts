@@ -75,7 +75,6 @@ async function getCategoryStreams(categoryId: CategoryId): Promise<Stream[]> {
             item.snippet.thumbnails.medium?.url,
         ),
         verified: false,
-        demo: false,
       },
     ];
   });

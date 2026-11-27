@@ -17,7 +17,6 @@ const base: Stream = {
   startedAt: "2026-11-26T19:45:00.000Z",
   thumbnail: "/images/stream-unavailable.svg",
   verified: false,
-  demo: false,
 };
 const streams: Stream[] = [
   base,

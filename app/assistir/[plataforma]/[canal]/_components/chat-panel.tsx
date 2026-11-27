@@ -6,18 +6,9 @@ import { useState } from "react";
 import { PlatformIcon } from "@/components/platform-icon";
 import { platformNames, sourceUrl, type Stream } from "@/lib/streams";
 
-const messages = [
-  { name: "lunar", text: "essa partida tá absurda" },
-  { name: "caiog", text: "o clutch vem" },
-  { name: "marina", text: "boa noite chat!" },
-  { name: "ggmate", text: "mais uma e é radiante" },
-  { name: "pixel", text: "que mira foi essa" },
-  { name: "ana", text: "boraaaa" },
-];
-
 export function ChatPanel({ stream }: { stream: Stream }) {
   const [url, setUrl] = useState("");
-  const canEmbed = !stream.demo && stream.platform !== "kick";
+  const canEmbed = stream.platform !== "kick";
   function connect() {
     const parent = window.location.hostname;
     if (stream.platform === "twitch")
@@ -42,9 +33,7 @@ export function ChatPanel({ stream }: { stream: Stream }) {
       </div>
       <p className="text-subtle mt-5 flex items-center gap-1.5 text-xs">
         <PlatformIcon platform={stream.platform} />
-        {stream.demo
-          ? "Conversa ilustrativa"
-          : `Conversa da ${platformNames[stream.platform]}`}
+        Conversa da {platformNames[stream.platform]}
       </p>
       {url ? (
         <iframe
@@ -54,23 +43,9 @@ export function ChatPanel({ stream }: { stream: Stream }) {
         />
       ) : (
         <>
-          {stream.demo && (
-            <div className="mt-1 space-y-6 py-5">
-              {messages.map((message) => (
-                <p key={message.name} className="text-muted text-xs leading-6">
-                  <strong className="text-accent mr-2 font-semibold">
-                    {message.name}
-                  </strong>
-                  {message.text}
-                </p>
-              ))}
-            </div>
-          )}
           <div className="bg-selected mt-auto rounded-lg p-3.5">
             <p className="text-muted mb-3 text-xs leading-5">
-              {stream.demo
-                ? "O chat desta prévia é ilustrativo. As conversas reais ficam na plataforma de origem."
-                : `Entre na ${platformNames[stream.platform]} para participar do chat.`}
+              Entre na {platformNames[stream.platform]} para participar do chat.
             </p>
             {canEmbed ? (
               <button

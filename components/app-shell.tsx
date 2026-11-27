@@ -78,7 +78,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           className="text-accent ml-auto grid size-11 shrink-0 place-items-center rounded-full lg:ml-0"
         >
           <span className="bg-avatar grid size-[2.125rem] place-items-center rounded-full text-sm font-semibold">
-            D
+            <CircleUserRound aria-hidden="true" className="size-4" />
           </span>
         </Link>
       </header>

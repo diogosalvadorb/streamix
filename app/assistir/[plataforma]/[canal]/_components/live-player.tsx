@@ -14,12 +14,6 @@ export function LivePlayer({ stream }: { stream: Stream }) {
 
   function start() {
     setFailed(false);
-    if (stream.demo) {
-      setUrl(
-        "https://www.youtube-nocookie.com/embed/V_uHGQUvLPw?autoplay=1&rel=0",
-      );
-      return;
-    }
     if (stream.platform === "twitch") {
       if ((player.current?.clientWidth ?? 0) < 400) {
         setTooSmall(true);
@@ -47,17 +41,13 @@ export function LivePlayer({ stream }: { stream: Stream }) {
     <div>
       <div
         ref={player}
-        className={`relative aspect-video overflow-hidden rounded-xl bg-black ${stream.platform === "twitch" && !stream.demo ? "min-h-[18.75rem]" : "min-h-[13rem] lg:min-h-[18.75rem]"}`}
+        className={`relative aspect-video overflow-hidden rounded-xl bg-black ${stream.platform === "twitch" ? "min-h-[18.75rem]" : "min-h-[13rem] lg:min-h-[18.75rem]"}`}
       >
         {url && !failed ? (
           <iframe
             key={url}
             src={url}
-            title={
-              stream.demo
-                ? "Trailer oficial de VALORANT — vídeo de demonstração"
-                : `Transmissão de ${stream.channelName}`
-            }
+            title={`Transmissão de ${stream.channelName}`}
             allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
             allowFullScreen
             referrerPolicy="strict-origin-when-cross-origin"
@@ -72,18 +62,14 @@ export function LivePlayer({ stream }: { stream: Stream }) {
               fill
               sizes="(max-width: 1023px) 100vw, 75vw"
               className="object-cover"
-              unoptimized={!stream.demo}
+              unoptimized
             />
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/40 p-4 text-center">
               <button
                 type="button"
                 onClick={start}
                 className="border-accent/70 bg-background/80 text-accent ease-press grid size-16 place-items-center rounded-full border transition-transform duration-120 active:scale-[0.97] motion-reduce:transform-none"
-                aria-label={
-                  stream.demo
-                    ? "Reproduzir vídeo de demonstração"
-                    : "Reproduzir transmissão"
-                }
+                aria-label="Reproduzir transmissão"
               >
                 <Play className="ml-1 size-7" fill="currentColor" />
               </button>
@@ -92,22 +78,19 @@ export function LivePlayer({ stream }: { stream: Stream }) {
                   ? "A Twitch exige um player mais largo. Gire a tela ou use Abrir na origem."
                   : failed
                     ? "Não foi possível carregar o player. Tente novamente ou abra na origem."
-                    : stream.demo
-                      ? "Vídeo de demonstração · trailer de VALORANT"
-                      : "Assistir à transmissão"}
+                    : "Assistir à transmissão"}
               </p>
             </div>
             <span className="bg-live text-accent-foreground absolute top-2.5 left-2.5 rounded px-2 py-1 text-[0.625rem] font-bold">
-              {stream.demo ? "PRÉVIA · DEMO" : "● AO VIVO"}
+              ● AO VIVO
             </span>
           </>
         )}
       </div>
       <div className="text-muted mt-2 flex flex-wrap items-center justify-between gap-2 text-xs">
         <p>
-          {stream.demo
-            ? "Canais ilustrativos. Ao reproduzir, você verá um trailer oficial, não uma live."
-            : "Se a live terminou ou o vídeo não carregar, abra na plataforma de origem."}
+          Se a live terminou ou o vídeo não carregar, abra na plataforma de
+          origem.
         </p>
         <div className="flex gap-3">
           {url && (

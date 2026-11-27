@@ -45,7 +45,7 @@ export function StreamCard({ stream, now }: { stream: Stream; now: string }) {
             fill
             sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw"
             className="object-cover"
-            unoptimized={!stream.demo}
+            unoptimized
             onError={(event) => {
               event.currentTarget.srcset = "";
               event.currentTarget.src = "/images/stream-unavailable.svg";

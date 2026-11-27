@@ -1,4 +1,4 @@
-import { Heart, MonitorPlay, ShieldCheck } from "lucide-react";
+import { CircleUserRound, Heart, MonitorPlay, ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -16,7 +16,7 @@ export default function ProfilePage() {
       <section className="border-border bg-surface mt-8 rounded-xl border p-6">
         <div className="flex items-center gap-4">
           <span className="bg-avatar text-accent grid size-14 shrink-0 place-items-center rounded-full text-xl font-semibold">
-            D
+            <CircleUserRound aria-hidden="true" className="size-6" />
           </span>
           <div>
             <h2 className="text-lg font-semibold">Perfil local</h2>
