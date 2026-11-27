@@ -32,6 +32,33 @@ const streams: Stream[] = [
   { ...base, id: "4", category: "minecraft", viewers: 25 },
 ];
 
+test("dynamic categories survive URL round trips and select only matching lives", () => {
+  const filters = parseFilters({
+    categoria: "nome:Grand Theft Auto V",
+    idioma: "todos",
+  });
+  assert.equal(filters.category, "nome:Grand Theft Auto V");
+  assert.deepEqual(
+    parseFilters(
+      Object.fromEntries(new URLSearchParams(filtersToQuery(filters))),
+    ),
+    filters,
+  );
+  assert.deepEqual(
+    filterStreams(
+      [base, { ...base, id: "gta", category: "nome:Grand Theft Auto V" }],
+      filters,
+      now,
+    ).map((stream) => stream.id),
+    ["gta"],
+  );
+  assert.equal(
+    parseFilters({ categoria: `nome:${"x".repeat(151)}` }).category,
+    "valorant",
+  );
+  assert.equal(parseFilters({ categoria: "nome:\u0000" }).category, "valorant");
+});
+
 test("URL filters round trip preserves multi-platform, empty selection and bounds", () => {
   const filters = parseFilters({
     categoria: "minecraft",

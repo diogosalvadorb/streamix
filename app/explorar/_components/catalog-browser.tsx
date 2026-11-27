@@ -14,6 +14,7 @@ import {
   InlineSelect,
 } from "@/app/explorar/_components/filter-panel";
 import { CatalogStatus } from "@/components/catalog-status";
+import { CategoryFavoriteButton } from "@/components/category-favorites";
 import { useFollowing } from "@/components/following";
 import { PlatformIcon } from "@/components/platform-icon";
 import { SearchBar } from "@/components/search-bar";
@@ -70,6 +71,18 @@ export function CatalogBrowser({
   const [pending, startTransition] = useTransition();
   const [filterOpen, setFilterOpen] = useState(false);
   const { entries } = useFollowing();
+  const categoryOptions = [
+    ...new Map(
+      [
+        ...categories,
+        ...(catalog.categories ?? []),
+        ...catalog.streams
+          .filter((stream) => stream.category !== "outras")
+          .map((stream) => getCategory(stream.category)),
+        getCategory(filters.category),
+      ].map((item) => [item.id, item]),
+    ).values(),
+  ].sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
   const sourceStreams = followingOnly
     ? catalog.streams.filter((stream) => entries.includes(channelKey(stream)))
     : catalog.streams;
@@ -164,6 +177,11 @@ export function CatalogBrowser({
             assistindo
           </span>
         </div>
+        {filters.category !== "todas" && (
+          <div className="relative z-10 mt-4">
+            <CategoryFavoriteButton id={category.id} />
+          </div>
+        )}
         <span
           aria-hidden="true"
           className="text-accent/12 pointer-events-none absolute -top-3 right-6 text-[7.1875rem] leading-none font-extrabold tracking-[-1.25rem] italic lg:right-12 lg:text-[8.4375rem]"
@@ -223,7 +241,7 @@ export function CatalogBrowser({
           onChange={(value) => change("category", value)}
           options={[
             { value: "todas", label: "Todas as categorias" },
-            ...categories.map((item) => ({
+            ...categoryOptions.map((item) => ({
               value: item.id,
               label: `Categoria: ${item.name}`,
             })),
@@ -395,6 +413,7 @@ export function CatalogBrowser({
       )}
       {filterOpen && (
         <FilterPanel
+          categoryOptions={categoryOptions}
           open
           filters={filters}
           onClose={() => setFilterOpen(false)}

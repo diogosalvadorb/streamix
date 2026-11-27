@@ -10,7 +10,7 @@ test("Twitch receives game and language before selecting popular streams", () =>
   assert.equal(url.searchParams.get("first"), "100");
   assert.equal(
     twitchStreamsUrl("todas", "todos").searchParams.getAll("game_id").length,
-    4,
+    0,
   );
   assert.equal(
     twitchStreamsUrl("valorant", "outros").searchParams.has("language"),

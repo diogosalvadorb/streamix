@@ -5,17 +5,24 @@ import { useEffect, useRef, useState } from "react";
 
 import { PlatformIcon } from "@/components/platform-icon";
 import { defaultFilters, type Filters, sortOptions } from "@/lib/filters";
-import { categories, platformNames, platforms } from "@/lib/streams";
+import {
+  categories,
+  getCategory,
+  platformNames,
+  platforms,
+} from "@/lib/streams";
 
 const fieldClass =
   "min-h-12 w-full rounded-lg border border-control-border bg-control px-3 text-base placeholder:text-subtle";
 
 export function FilterPanel({
+  categoryOptions = [...categories],
   open,
   filters,
   onClose,
   onApply,
 }: {
+  categoryOptions?: ReturnType<typeof getCategory>[];
   open: boolean;
   filters: Filters;
   onClose: () => void;
@@ -119,7 +126,7 @@ export function FilterPanel({
             className={`${fieldClass} mt-2`}
           >
             <option value="todas">Todas as categorias</option>
-            {categories.map((category) => (
+            {categoryOptions.map((category) => (
               <option key={category.id} value={category.id}>
                 {category.name}
               </option>

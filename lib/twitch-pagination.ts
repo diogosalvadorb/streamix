@@ -12,7 +12,7 @@ export function twitchStreamsUrl(
   const url = new URL("https://api.twitch.tv/helix/streams");
   url.searchParams.set("first", "100");
   categories
-    .filter((item) => category === "todas" || item.id === category)
+    .filter((item) => item.id === category)
     .forEach((item) => url.searchParams.append("game_id", item.twitchId));
   if (["pt", "en", "es"].includes(language))
     url.searchParams.set("language", language);

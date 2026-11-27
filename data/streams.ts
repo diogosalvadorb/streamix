@@ -2,6 +2,7 @@ import "server-only";
 
 import { cacheLife, cacheTag } from "next/cache";
 
+import { getCategories } from "@/data/categories";
 import { getKickFollowedStreams, getKickStreams } from "@/data/providers/kick";
 import { getTwitchStream, getTwitchStreams } from "@/data/providers/twitch";
 import { getYoutubeStream, getYoutubeStreams } from "@/data/providers/youtube";
@@ -59,6 +60,7 @@ export async function getCatalog(
     result.status === "fulfilled" ? result.value : [],
   );
   return {
+    categories: await getCategories(),
     streams: [
       ...new Map(
         streams.map((stream) => [`${stream.platform}:${stream.id}`, stream]),

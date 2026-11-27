@@ -146,6 +146,7 @@ export function activeFilterCount(filters: Filters) {
 }
 
 export function categoryName(id: string) {
+  if (id.startsWith("nome:")) return getCategory(id).name;
   return (
     categories.find((category) => category.id === id)?.name ??
     "Todas as categorias"

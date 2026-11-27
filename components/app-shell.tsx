@@ -6,8 +6,9 @@ import { usePathname, useSearchParams } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { Brand } from "@/components/brand";
+import { useCategoryFavorites } from "@/components/category-favorites";
 import { SearchBar } from "@/components/search-bar";
-import { categories, getCategory } from "@/lib/streams";
+import { getCategory } from "@/lib/streams";
 
 const navigation = [
   {
@@ -41,6 +42,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const params = useSearchParams();
   const category = getCategory(params.get("categoria") ?? undefined);
   const watching = pathname.startsWith("/assistir/");
+  const { favorites } = useCategoryFavorites();
 
   return (
     <>
@@ -106,16 +108,21 @@ export function AppShell({ children }: { children: ReactNode }) {
               SEUS JOGOS
             </p>
             <nav aria-label="Jogos" className="space-y-1">
-              {categories.map((item) => (
+              {favorites.map((item) => (
                 <Link
                   key={item.id}
-                  href={`/explorar?categoria=${item.id}&idioma=pt`}
+                  href={`/explorar?categoria=${encodeURIComponent(item.id)}&idioma=pt`}
                   className={`flex min-h-11 items-center rounded-lg px-3 text-sm ${pathname === "/explorar" && category.id === item.id && params.get("categoria") !== "todas" ? "bg-selected text-accent" : "text-muted hover:bg-surface hover:text-foreground"}`}
                 >
                   {item.name}
                 </Link>
               ))}
             </nav>
+            {favorites.length === 0 && (
+              <p className="text-muted px-3 text-xs leading-5">
+                Favorite categorias para adicionar seus jogos aqui.
+              </p>
+            )}
             <footer className="mt-auto px-3 pt-28">
               <p className="text-[0.6875rem] leading-7 tracking-[0.09375rem]">
                 UMA JANELA.

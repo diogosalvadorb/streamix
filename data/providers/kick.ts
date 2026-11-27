@@ -3,7 +3,13 @@ import "server-only";
 import { cacheLife } from "next/cache";
 
 import { imageUrl, optionalImageUrl, requestJson } from "@/data/providers/http";
-import { categories, type CategoryId, type Stream } from "@/lib/streams";
+import {
+  categories,
+  type CategoryId,
+  categoryIdForName,
+  getCategory,
+  type Stream,
+} from "@/lib/streams";
 
 interface KickStream {
   id: string;
@@ -58,9 +64,14 @@ export async function getKickStreams(
 ): Promise<Stream[]> {
   const token = await getToken();
   const headers = { Authorization: `Bearer ${token}` };
-  const selected = categories.filter(
-    (category) => categoryId === "todas" || category.id === categoryId,
-  );
+  if (categoryId === "todas") {
+    const url = new URL(
+      "https://api.kick.com/public/v2/livestreams?limit=1000",
+    );
+    const result = await requestJson<{ data: KickStream[] }>(url, { headers });
+    return normalizeKickStreams(result.data);
+  }
+  const selected = [getCategory(categoryId)];
   const categoryUrl = new URL("https://api.kick.com/public/v2/categories");
   categoryUrl.searchParams.set(
     "name",
@@ -84,6 +95,15 @@ export async function getKickStreams(
   );
   const response = await requestJson<{ data: KickStream[] }>(url, { headers });
   return normalizeKickStreams(response.data);
+}
+
+export async function getKickCategories(): Promise<string[]> {
+  const token = await getToken();
+  const result = await requestJson<{ data: { name: string }[] }>(
+    "https://api.kick.com/public/v2/categories?limit=1000",
+    { headers: { Authorization: `Bearer ${token}` } },
+  );
+  return result.data.map((category) => category.name);
 }
 
 export async function getKickFollowedStreams(
@@ -123,7 +143,7 @@ function normalizeKickStreams(streams: KickStream[]): Stream[] {
         channelName: item.broadcaster_user.username,
         channelAvatar: optionalImageUrl(item.broadcaster_user.profile_picture),
         title: item.title,
-        category: category?.id ?? "outras",
+        category: category?.id ?? categoryIdForName(item.category.name),
         categoryLabel: item.category.name,
         language: item.language_code,
         viewers: item.viewer_count,

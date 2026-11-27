@@ -43,8 +43,33 @@ export const categories = [
     twitchId: "21779",
     kickName: "League of Legends",
   },
+  {
+    id: "gta5",
+    name: "Grand Theft Auto V",
+    label: "GTA 5",
+    symbol: "V",
+    description: "Todas as histórias de Los Santos ao vivo.",
+    twitchId: "32982",
+    kickName: "Grand Theft Auto V",
+  },
+  {
+    id: "gta6",
+    name: "Grand Theft Auto VI",
+    label: "GTA 6",
+    symbol: "VI",
+    description: "Encontre a comunidade de GTA 6 ao vivo.",
+    twitchId: "1867279146",
+    kickName: "Grand Theft Auto VI",
+  },
 ] as const;
-export type CategoryId = (typeof categories)[number]["id"];
+export type CategoryId = string;
+
+export function categoryIdForName(name: string) {
+  return (
+    categories.find((item) => item.name.toLowerCase() === name.toLowerCase())
+      ?.id ?? `nome:${name}`
+  );
+}
 
 export interface Stream {
   id: string;
@@ -72,9 +97,27 @@ export interface Catalog {
   sources: SourceStatus[];
   updatedAt: string;
   limited: boolean;
+  categories?: ReturnType<typeof getCategory>[];
 }
 
 export function getCategory(value: string | undefined) {
+  if (
+    value?.startsWith("nome:") &&
+    value.length > 5 &&
+    value.length <= 155 &&
+    !/[\u0000-\u001f]/.test(value)
+  ) {
+    const name = value.slice(5);
+    return {
+      id: value,
+      name,
+      label: name.toUpperCase(),
+      symbol: name.slice(0, 2).toUpperCase(),
+      description: "Encontre sua comunidade ao vivo.",
+      twitchId: "",
+      kickName: name,
+    };
+  }
   return categories.find((category) => category.id === value) ?? categories[0];
 }
 

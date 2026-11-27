@@ -3,7 +3,13 @@ import "server-only";
 import { cacheLife } from "next/cache";
 
 import { imageUrl, optionalImageUrl, requestJson } from "@/data/providers/http";
-import { categories, type CategoryId, type Stream } from "@/lib/streams";
+import {
+  categories,
+  type CategoryId,
+  categoryIdForName,
+  getCategory,
+  type Stream,
+} from "@/lib/streams";
 import {
   readTwitchPages,
   type TwitchPage,
@@ -41,20 +47,47 @@ async function getToken() {
   return result.access_token;
 }
 
-export async function getTwitchStreams(
-  categoryId: CategoryId | "todas",
-  language = "todos",
-): Promise<Stream[]> {
+export async function getTwitchCategories(): Promise<string[]> {
   const token = await getToken();
-  const streams = await readTwitchPages(
-    twitchStreamsUrl(categoryId, language),
+  const games = await readTwitchPages<{ id: string; name: string }>(
+    new URL("https://api.twitch.tv/helix/games/top?first=100"),
     (url) =>
-      requestJson<TwitchPage<TwitchStream>>(url, {
+      requestJson(url, {
         headers: {
           Authorization: `Bearer ${token}`,
           "Client-Id": process.env.TWITCH_CLIENT_ID!,
         },
       }),
+    3,
+  );
+  return games.map((game) => game.name);
+}
+
+export async function getTwitchStreams(
+  categoryId: CategoryId | "todas",
+  language = "todos",
+): Promise<Stream[]> {
+  const token = await getToken();
+  const initialUrl = twitchStreamsUrl(categoryId, language);
+  if (categoryId.startsWith("nome:")) {
+    const games = new URL("https://api.twitch.tv/helix/games");
+    games.searchParams.set("name", getCategory(categoryId).name);
+    const match = await requestJson<{ data: { id: string }[] }>(games, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Client-Id": process.env.TWITCH_CLIENT_ID!,
+      },
+    });
+    if (!match.data.length) return [];
+    initialUrl.searchParams.set("game_id", match.data[0].id);
+  }
+  const streams = await readTwitchPages(initialUrl, (url) =>
+    requestJson<TwitchPage<TwitchStream>>(url, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Client-Id": process.env.TWITCH_CLIENT_ID!,
+      },
+    }),
   );
   return normalizeStreams(streams, token);
 }
@@ -133,7 +166,9 @@ async function normalizeStreams(
         channelName: item.user_name,
         channelAvatar: profiles.get(item.user_id) ?? null,
         title: item.title,
-        category: category?.id ?? "outras",
+        category:
+          category?.id ??
+          (item.game_name ? categoryIdForName(item.game_name) : "outras"),
         categoryLabel: item.game_name ?? category?.name ?? "Outra categoria",
         language: item.language,
         viewers: item.viewer_count,

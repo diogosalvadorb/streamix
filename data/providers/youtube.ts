@@ -3,7 +3,12 @@ import "server-only";
 import { cacheLife } from "next/cache";
 
 import { imageUrl, optionalImageUrl, requestJson } from "@/data/providers/http";
-import { categories, type CategoryId, type Stream } from "@/lib/streams";
+import {
+  categories,
+  type CategoryId,
+  getCategory,
+  type Stream,
+} from "@/lib/streams";
 
 interface YoutubeVideo {
   id: string;
@@ -27,7 +32,7 @@ async function getCategoryStreams(categoryId: CategoryId): Promise<Stream[]> {
   "use cache";
   // search.list costs quota; filter/sort interactions reuse this result.
   cacheLife({ stale: 300, revalidate: 300, expire: 900 });
-  const category = categories.find((item) => item.id === categoryId)!;
+  const category = getCategory(categoryId);
   const searchUrl = new URL("https://www.googleapis.com/youtube/v3/search");
   searchUrl.search = new URLSearchParams({
     part: "id",
@@ -35,7 +40,7 @@ async function getCategoryStreams(categoryId: CategoryId): Promise<Stream[]> {
     eventType: "live",
     videoEmbeddable: "true",
     maxResults: "50",
-    q: category.name,
+    q: categoryId === "todas" ? "" : category.name,
     key: process.env.YOUTUBE_API_KEY!,
   }).toString();
   const search = await requestJson<{ items: { id: { videoId?: string } }[] }>(
@@ -52,7 +57,10 @@ async function getCategoryStreams(categoryId: CategoryId): Promise<Stream[]> {
     key: process.env.YOUTUBE_API_KEY!,
   }).toString();
   const result = await requestJson<{ items: YoutubeVideo[] }>(videosUrl);
-  return normalizeVideos(result.items, categoryId);
+  return normalizeVideos(
+    result.items,
+    categoryId === "todas" ? "outras" : categoryId,
+  );
 }
 
 export async function getYoutubeStream(
@@ -167,8 +175,9 @@ async function normalizeVideos(
         title: item.snippet.title,
         category: categoryId,
         categoryLabel:
-          categories.find((category) => category.id === categoryId)?.name ??
-          "YouTube ao vivo",
+          categoryId === "outras"
+            ? "YouTube ao vivo"
+            : getCategory(categoryId).name,
         language:
           item.snippet.defaultAudioLanguage ??
           item.snippet.defaultLanguage ??
@@ -186,9 +195,8 @@ async function normalizeVideos(
 }
 
 export async function getYoutubeStreams(category: CategoryId | "todas") {
-  const selected = categories.filter(
-    (item) => category === "todas" || item.id === category,
-  );
+  if (category === "todas") return getCategoryStreams("todas");
+  const selected = [getCategory(category)];
   return (
     await Promise.all(selected.map((item) => getCategoryStreams(item.id)))
   ).flat();

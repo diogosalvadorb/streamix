@@ -150,7 +150,7 @@ export function WatchView({
           </div>
           <div className="mt-5 flex flex-wrap items-center gap-2">
             <Link
-              href={`/explorar?categoria=${category.id}`}
+              href={`/explorar?categoria=${encodeURIComponent(category.id)}`}
               className="border-control-border bg-control rounded-lg border px-3 py-2.5 text-sm"
             >
               {category.name}
