@@ -65,7 +65,7 @@ export function LivePlayer({ stream }: { stream: Stream }) {
               src={stream.thumbnail}
               alt={`Prévia da transmissão de ${stream.channelName}`}
               fill
-              sizes="(max-width: 1023px) 100vw, 75vw"
+              sizes="(max-width: 1023px) 100vw, (max-width: 1343px) calc(100vw - 24.25rem), 60rem"
               className="object-cover"
               unoptimized
             />

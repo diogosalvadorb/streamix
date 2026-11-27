@@ -43,7 +43,9 @@ export function WatchView({
     .slice(0, 3);
 
   return (
-    <main className="p-5 lg:px-8 lg:py-6">
+    <main
+      className={`mx-auto w-full p-5 lg:px-8 lg:py-6 ${cinema ? "max-w-none" : "max-w-[84rem]"}`}
+    >
       <div className="mb-5 flex items-center justify-between gap-3">
         <Link
           href={returnTo}
