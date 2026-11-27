@@ -1,36 +1,41 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Streamix
 
-## Getting Started
+Setup inspirado no Helpdesk Lab, com Next.js App Router, React, TypeScript e Tailwind CSS 4. Os estilos usam classes diretamente nos arquivos TSX, sem shadcn/ui.
 
-First, run the development server:
+## Executar localmente
+
+Use Node.js 24.x e npm 11.x (referência: npm 11.19.1). O arquivo .nvmrc registra a versão principal do Node.
 
 ```bash
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Acesse http://localhost:3000. O setup não exige variáveis de ambiente, banco ou serviços externos. A compilação precisa de acesso ao Google Fonts para carregar Geist pelo next/font.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Comandos
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Comando              | Finalidade                                  |
+| -------------------- | ------------------------------------------- |
+| npm run dev          | Desenvolvimento                             |
+| npm run build        | Compilação de produção                      |
+| npm start            | Executa a compilação existente              |
+| npm run lint         | ESLint e ordenação de imports               |
+| npm run lint:fix     | Correções automáticas do ESLint             |
+| npm run format       | Formatação e ordenação das classes Tailwind |
+| npm run format:check | Verifica formatação                         |
+| npm run typecheck    | Gera tipos de rotas e verifica TypeScript   |
 
-## Learn More
+## Estilos e estrutura
 
-To learn more about Next.js, take a look at the following resources:
+Use classes Tailwind diretamente em className nos elementos TSX. Reserve app/globals.css para o import do Tailwind, tokens e estilos globais essenciais. Escreva nomes completos de classes em cada alternativa, evitando interpolação dinâmica.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+O loader @tailwindcss/turbopack já está configurado no Next.js. O Prettier usa app/globals.css como referência para ordenar classes.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- app/: rotas e layouts. Componentes exclusivos ficam em _components/ na própria rota.
+- public/: arquivos estáticos.
+- components/: componentes compartilhados, quando necessários.
+- lib/: utilitários compartilhados, quando necessários.
+- data/ e actions/: consultas no servidor e Server Actions, quando necessários.
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Crie as pastas opcionais quando houver código para elas. Banco, autenticação e integrações específicas do Helpdesk Lab não fazem parte desta etapa.
