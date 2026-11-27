@@ -50,7 +50,7 @@ export const categories = [
     symbol: "V",
     description: "Todas as histórias de Los Santos ao vivo.",
     twitchId: "32982",
-    kickName: "Grand Theft Auto V",
+    kickName: "Grand Theft Auto V (GTA)",
   },
   {
     id: "gta6",
@@ -59,15 +59,18 @@ export const categories = [
     symbol: "VI",
     description: "Encontre a comunidade de GTA 6 ao vivo.",
     twitchId: "1867279146",
-    kickName: "Grand Theft Auto VI",
+    kickName: "Grand Theft Auto VI (GTA)",
   },
 ] as const;
 export type CategoryId = string;
 
 export function categoryIdForName(name: string) {
   return (
-    categories.find((item) => item.name.toLowerCase() === name.toLowerCase())
-      ?.id ?? `nome:${name}`
+    categories.find(
+      (item) =>
+        item.name.toLowerCase() === name.toLowerCase() ||
+        item.kickName.toLowerCase() === name.toLowerCase(),
+    )?.id ?? `nome:${name}`
   );
 }
 

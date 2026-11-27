@@ -46,7 +46,7 @@ export async function getCatalog(
         process.env.KICK_ACCESS_TOKEN ||
         (process.env.KICK_CLIENT_ID && process.env.KICK_CLIENT_SECRET),
       ),
-      load: getKickStreams,
+      load: (id: CategoryId | "todas") => getKickStreams(id, language),
     },
   ];
   const results = await Promise.allSettled(

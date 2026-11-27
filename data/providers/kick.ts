@@ -4,6 +4,11 @@ import { cacheLife } from "next/cache";
 
 import { imageUrl, optionalImageUrl, requestJson } from "@/data/providers/http";
 import {
+  type KickPage,
+  kickStreamsUrl,
+  readKickPages,
+} from "@/lib/kick-pagination";
+import {
   categories,
   type CategoryId,
   categoryIdForName,
@@ -61,18 +66,19 @@ async function getToken() {
 
 export async function getKickStreams(
   categoryId: CategoryId | "todas",
+  language = "todos",
 ): Promise<Stream[]> {
   const token = await getToken();
   const headers = { Authorization: `Bearer ${token}` };
   if (categoryId === "todas") {
-    const url = new URL(
-      "https://api.kick.com/public/v2/livestreams?limit=1000",
+    const streams = await readKickPages(kickStreamsUrl([], language), (url) =>
+      requestJson<KickPage<KickStream>>(url, { headers }),
     );
-    const result = await requestJson<{ data: KickStream[] }>(url, { headers });
-    return normalizeKickStreams(result.data);
+    return normalizeKickStreams(streams);
   }
   const selected = [getCategory(categoryId)];
   const categoryUrl = new URL("https://api.kick.com/public/v2/categories");
+  categoryUrl.searchParams.set("limit", "1000");
   categoryUrl.searchParams.set(
     "name",
     selected.map((item) => item.kickName).join(","),
@@ -84,17 +90,18 @@ export async function getKickStreams(
   const ids = matches.data.filter((match) =>
     selected.some(
       (category) =>
-        category.kickName.toLowerCase() === match.name.toLowerCase(),
+        categoryIdForName(category.kickName) === categoryIdForName(match.name),
     ),
   );
   if (!ids.length) return [];
-  const url = new URL("https://api.kick.com/public/v2/livestreams");
-  url.searchParams.set("limit", "1000");
-  ids.forEach((item) =>
-    url.searchParams.append("category_id", String(item.id)),
+  const streams = await readKickPages(
+    kickStreamsUrl(
+      ids.map((item) => item.id),
+      language,
+    ),
+    (url) => requestJson<KickPage<KickStream>>(url, { headers }),
   );
-  const response = await requestJson<{ data: KickStream[] }>(url, { headers });
-  return normalizeKickStreams(response.data);
+  return normalizeKickStreams(streams);
 }
 
 export async function getKickCategories(): Promise<string[]> {
