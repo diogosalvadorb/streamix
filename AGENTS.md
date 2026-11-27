@@ -16,6 +16,15 @@
 - Garanta responsividade, foco visível, navegação por teclado e rótulos acessíveis.
 - Use Link e Image do Next.js quando aplicáveis.
 
+## Skills do projeto
+
+- As skills locais estão em `.agents/skills/`. Consulte a skill adequada à tarefa, sem aplicar todas indiscriminadamente.
+- O design existente foi feito com AI for UI: https://aiforui.dev/skills. Preserve sua identidade visual, composição e decisões aprovadas; use as skills para implementar e refinar esse design.
+- Priorize `emil-design-eng` para interações e acabamento; `animate` para movimento solicitado; `animation-performance` para fluidez; `mobile-native` para comportamento no celular; `break-ui` para testes com conteúdo extremo.
+- Use `vercel-react-best-practices` para performance de React/Next.js e `web-design-guidelines` para revisão de acessibilidade e usabilidade.
+- Adapte exemplos CSS das skills para classes Tailwind nos TSX. As restrições de não usar shadcn/ui e de reservar globals.css aos estilos globais continuam valendo.
+- A instalação de uma skill não autoriza redesenhar telas, adicionar dependências ou introduzir animações sem necessidade da tarefa.
+
 ## Next.js e dados
 
 - Prefira Server Components; use Client Components somente quando necessário.

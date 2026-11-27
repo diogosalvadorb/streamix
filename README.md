@@ -1,5 +1,21 @@
 # Streamix
 
+## Skills locais
+
+Instaladas em `.agents/skills/`, disponíveis para o Codex neste repositório a partir do próximo turno:
+
+| Skill                       | Uso                                          | Origem                                                                              |
+| --------------------------- | -------------------------------------------- | ----------------------------------------------------------------------------------- |
+| emil-design-eng             | Interações e acabamento do design existente  | [AI for UI](https://aiforui.dev/skills)                                             |
+| animate                     | Implementação de animações necessárias       | [Emil Kowalski](https://github.com/emilkowalski/skills)                             |
+| animation-performance       | Diagnóstico de fluidez e custo das animações | [Emil Kowalski](https://github.com/emilkowalski/skills)                             |
+| mobile-native               | Comportamento de interfaces web no celular   | [Emil Kowalski](https://github.com/emilkowalski/skills)                             |
+| break-ui                    | Testes de interface com conteúdo extremo     | [Emil Kowalski](https://github.com/emilkowalski/skills)                             |
+| vercel-react-best-practices | Performance de React e Next.js               | [skills.sh](https://skills.sh/vercel-labs/agent-skills/vercel-react-best-practices) |
+| web-design-guidelines       | Revisão de acessibilidade e usabilidade      | [skills.sh](https://skills.sh/vercel-labs/agent-skills/web-design-guidelines)       |
+
+As skills complementam o design criado com AI for UI e devem respeitar Tailwind diretamente nos TSX, sem shadcn/ui. Seu código de referência fica excluído do ESLint e do Prettier do aplicativo para preservar os arquivos de origem.
+
 Setup inspirado no Helpdesk Lab, com Next.js App Router, React, TypeScript e Tailwind CSS 4. Os estilos usam classes diretamente nos arquivos TSX, sem shadcn/ui.
 
 ## Executar localmente
