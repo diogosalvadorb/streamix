@@ -16,6 +16,7 @@ interface TwitchStream {
   user_id: string;
   user_name: string;
   game_id: string;
+  game_name?: string;
   title: string;
   language: string;
   viewer_count: number;
@@ -73,6 +74,21 @@ export async function getTwitchStream(
   return (await normalizeStreams(result.data, token))[0];
 }
 
+export async function getTwitchFollowedStreams(
+  channels: string[],
+): Promise<Stream[]> {
+  const token = await getToken();
+  const url = new URL("https://api.twitch.tv/helix/streams");
+  channels.forEach((channel) => url.searchParams.append("user_login", channel));
+  const result = await requestJson<TwitchPage<TwitchStream>>(url, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Client-Id": process.env.TWITCH_CLIENT_ID!,
+    },
+  });
+  return normalizeStreams(result.data, token);
+}
+
 async function normalizeStreams(
   streams: TwitchStream[],
   token: string,
@@ -107,11 +123,7 @@ async function normalizeStreams(
     const category = categories.find(
       (entry) => entry.twitchId === item.game_id,
     );
-    if (
-      !category ||
-      !item.user_login ||
-      !Number.isFinite(Date.parse(item.started_at))
-    )
+    if (!item.user_login || !Number.isFinite(Date.parse(item.started_at)))
       return [];
     return [
       {
@@ -121,7 +133,8 @@ async function normalizeStreams(
         channelName: item.user_name,
         channelAvatar: profiles.get(item.user_id) ?? null,
         title: item.title,
-        category: category.id,
+        category: category?.id ?? "outras",
+        categoryLabel: item.game_name ?? category?.name ?? "Outra categoria",
         language: item.language,
         viewers: item.viewer_count,
         startedAt: item.started_at,

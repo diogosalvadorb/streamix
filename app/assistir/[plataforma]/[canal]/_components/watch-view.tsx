@@ -32,7 +32,10 @@ export function WatchView({
   const [cinema, setCinema] = useState(false);
   const [mobileChat, setMobileChat] = useState(false);
   const [copied, setCopied] = useState("");
-  const category = getCategory(stream.category);
+  const category =
+    stream.category === "outras"
+      ? { id: "todas", name: stream.categoryLabel ?? "Outras categorias" }
+      : getCategory(stream.category);
   const related = catalog.streams
     .filter(
       (item) =>

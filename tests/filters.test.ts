@@ -132,3 +132,17 @@ test("following identities are platform scoped and stable across capitalization"
   assert.equal(channelKey(base), channelKey({ ...base, channel: "TEST" }));
   assert.notEqual(channelKey(base), channelKey({ ...base, platform: "kick" }));
 });
+
+test("followed streams from other games are visible with all categories and searchable by actual game", () => {
+  const followed: Stream = {
+    ...base,
+    category: "outras",
+    categoryLabel: "Teamfight Tactics",
+  };
+  const filters = parseFilters({
+    categoria: "todas",
+    idioma: "todos",
+    busca: "Teamfight",
+  });
+  assert.equal(filterStreams([followed], filters, now).length, 1);
+});

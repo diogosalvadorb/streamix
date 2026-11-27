@@ -6,11 +6,13 @@ Agregador de lives da Twitch, YouTube e Kick, implementado em Next.js App Router
 
 - `/explorar`: busca, plataformas, categoria, idioma, streamer, faixa de espectadores, horário de início e ordenação. Filtros e paginação persistem na URL.
 - `/assistir/[plataforma]/[canal]`: player incorporado, modo cinema, canais seguidos, chat e recomendações. Ao voltar, os filtros, a quantidade carregada e a posição da lista são restaurados.
-- `/seguindo`: canais favoritos salvos no navegador, sem cadastro e sem sincronização entre dispositivos.
+- `/seguindo`: canais favoritos salvos no navegador, consultados diretamente nas plataformas, sem depender da seleção de Explorar. Canais fora do ar continuam na lista. Os favoritos não são sincronizados entre dispositivos.
 - `/categorias`: jogos disponíveis e acesso às transmissões.
 - `/perfil`: informações do perfil local.
 
 Os cards exibem a foto real do canal e a quantidade de pessoas assistindo. Se a imagem não estiver disponível, usam a inicial do nome. Ao sair da tela de uma transmissão, o player é encerrado, inclusive quando o Next.js mantém a rota em cache; ao retornar, é necessário apertar Play novamente.
+
+“Seguindo” aceita os favoritos antigos salvos como identificadores e passa a guardar também nome, foto e ID original do canal. Na Twitch e Kick, a consulta direta inclui canais que mudaram para jogos fora das categorias de Explorar. No YouTube, a consulta por canal retorna até 10 lives e reutiliza resultados por 5 minutos; IDs em minúsculas do formato antigo são recuperados da seleção conhecida quando possível. Quando não é possível recuperá-los, a consulta aparece como indisponível; voltar a seguir o canal grava seu ID original corretamente. Falhas nas plataformas são diferenciadas de canais fora do ar. Consultas são divididas em grupos de até 50 favoritos.
 
 A tela de transmissão no modo normal fica centralizada, com largura máxima de 84rem para player, chat e espaçamentos. Isso mantém o vídeo em aproximadamente 60rem de largura nas telas grandes. O modo cinema amplia o conteúdo para a largura disponível.
 

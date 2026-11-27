@@ -7,7 +7,13 @@ import { useTransition } from "react";
 import { refreshCatalog } from "@/actions/refresh-catalog";
 import { type Catalog, platformNames } from "@/lib/streams";
 
-export function CatalogStatus({ catalog }: { catalog: Catalog }) {
+export function CatalogStatus({
+  catalog,
+  onRefresh,
+}: {
+  catalog: Catalog;
+  onRefresh?: () => void;
+}) {
   const router = useRouter();
   const params = useSearchParams();
   const [pending, startTransition] = useTransition();
@@ -24,6 +30,10 @@ export function CatalogStatus({ catalog }: { catalog: Catalog }) {
         disabled={pending}
         onClick={() =>
           startTransition(async () => {
+            if (onRefresh) {
+              onRefresh();
+              return;
+            }
             await refreshCatalog(params.get("categoria") ?? "todas");
             router.refresh();
           })

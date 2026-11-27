@@ -53,7 +53,8 @@ export interface Stream {
   channelName: string;
   channelAvatar: string | null;
   title: string;
-  category: CategoryId;
+  category: CategoryId | "outras";
+  categoryLabel?: string;
   language: string;
   viewers: number | null;
   startedAt: string;

@@ -6,7 +6,6 @@ import { usePathname, useSearchParams } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { Brand } from "@/components/brand";
-import { useFollowing } from "@/components/following";
 import { SearchBar } from "@/components/search-bar";
 import { categories, getCategory } from "@/lib/streams";
 
@@ -42,7 +41,6 @@ export function AppShell({ children }: { children: ReactNode }) {
   const params = useSearchParams();
   const category = getCategory(params.get("categoria") ?? undefined);
   const watching = pathname.startsWith("/assistir/");
-  const { entries } = useFollowing();
 
   return (
     <>
@@ -118,29 +116,6 @@ export function AppShell({ children }: { children: ReactNode }) {
                 </Link>
               ))}
             </nav>
-            <p className="text-subtle mt-8 mb-3 px-3 text-[0.625rem] tracking-[0.125rem]">
-              SEUS CANAIS
-            </p>
-            {entries.length ? (
-              <div className="space-y-1">
-                {entries.slice(0, 5).map((entry) => (
-                  <Link
-                    key={entry}
-                    href="/seguindo"
-                    className="text-muted flex min-h-11 items-center gap-2 overflow-hidden px-3 text-sm"
-                  >
-                    <Heart className="text-accent size-3 shrink-0" />
-                    <span className="truncate">
-                      {entry.slice(entry.indexOf(":") + 1)}
-                    </span>
-                  </Link>
-                ))}
-              </div>
-            ) : (
-              <p className="text-subtle px-3 text-xs leading-6">
-                Siga seus canais favoritos e encontre-os aqui.
-              </p>
-            )}
             <footer className="mt-auto px-3 pt-28">
               <p className="text-[0.6875rem] leading-7 tracking-[0.09375rem]">
                 UMA JANELA.

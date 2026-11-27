@@ -83,16 +83,37 @@ export async function getKickStreams(
     url.searchParams.append("category_id", String(item.id)),
   );
   const response = await requestJson<{ data: KickStream[] }>(url, { headers });
-  return response.data.flatMap((item) => {
+  return normalizeKickStreams(response.data);
+}
+
+export async function getKickFollowedStreams(
+  channels: string[],
+): Promise<Stream[]> {
+  const token = await getToken();
+  const headers = { Authorization: `Bearer ${token}` };
+  const url = new URL("https://api.kick.com/public/v1/channels");
+  channels.forEach((channel) => url.searchParams.append("slug", channel));
+  const matches = await requestJson<{
+    data: { broadcaster_user_id: number }[];
+  }>(url, { headers });
+  if (!matches.data.length) return [];
+  const liveUrl = new URL("https://api.kick.com/public/v1/users/livestreams");
+  matches.data.forEach((channel) =>
+    liveUrl.searchParams.append("user_id", String(channel.broadcaster_user_id)),
+  );
+  const result = await requestJson<{ data: KickStream[] }>(liveUrl, {
+    headers,
+  });
+  return normalizeKickStreams(result.data);
+}
+
+function normalizeKickStreams(streams: KickStream[]): Stream[] {
+  return streams.flatMap((item) => {
     const category = categories.find(
       (entry) =>
         entry.kickName.toLowerCase() === item.category.name.toLowerCase(),
     );
-    if (
-      !category ||
-      !item.channel.slug ||
-      !Number.isFinite(Date.parse(item.started_at))
-    )
+    if (!item.channel.slug || !Number.isFinite(Date.parse(item.started_at)))
       return [];
     return [
       {
@@ -102,7 +123,8 @@ export async function getKickStreams(
         channelName: item.broadcaster_user.username,
         channelAvatar: optionalImageUrl(item.broadcaster_user.profile_picture),
         title: item.title,
-        category: category.id,
+        category: category?.id ?? "outras",
+        categoryLabel: item.category.name,
         language: item.language_code,
         viewers: item.viewer_count,
         startedAt: item.started_at,

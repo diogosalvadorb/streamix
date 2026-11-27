@@ -96,7 +96,7 @@ export function filterStreams(
     .filter((stream) => {
       const category = getCategory(stream.category);
       const haystack = normalize(
-        `${stream.title} ${stream.channelName} ${category.name} ${stream.category}`,
+        `${stream.title} ${stream.channelName} ${stream.categoryLabel ?? category.name} ${stream.category}`,
       );
       const language = stream.language.split("-")[0].toLowerCase();
       return (

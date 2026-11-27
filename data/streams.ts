@@ -2,9 +2,9 @@ import "server-only";
 
 import { cacheLife, cacheTag } from "next/cache";
 
-import { getKickStreams } from "@/data/providers/kick";
+import { getKickFollowedStreams, getKickStreams } from "@/data/providers/kick";
 import { getTwitchStream, getTwitchStreams } from "@/data/providers/twitch";
-import { getYoutubeStreams } from "@/data/providers/youtube";
+import { getYoutubeStream, getYoutubeStreams } from "@/data/providers/youtube";
 import {
   type Catalog,
   type CategoryId,
@@ -97,6 +97,20 @@ export async function getStream(
       stream = await getTwitchStream(channel);
     } catch {
       /* Preserve the existing unavailable state. */
+    }
+  }
+  if (!stream && platform === "kick") {
+    try {
+      stream = (await getKickFollowedStreams([channel]))[0];
+    } catch {
+      /* Preserve unavailable state. */
+    }
+  }
+  if (!stream && platform === "youtube") {
+    try {
+      stream = await getYoutubeStream(channel, category);
+    } catch {
+      /* Preserve unavailable state. */
     }
   }
   return { stream, catalog };

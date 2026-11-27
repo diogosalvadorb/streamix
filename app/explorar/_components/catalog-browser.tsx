@@ -41,10 +41,12 @@ export function CatalogBrowser({
   catalog,
   filters,
   followingOnly = false,
+  onRefresh,
 }: {
   catalog: Catalog;
   filters: Filters;
   followingOnly?: boolean;
+  onRefresh?: () => void;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -344,12 +346,16 @@ export function CatalogBrowser({
           <h2 className="text-xl font-semibold">
             {followingOnly && !entries.length
               ? "Seus favoritos começam aqui"
-              : "Nenhuma live com esses filtros"}
+              : followingOnly && !sourceStreams.length
+                ? "Nenhum canal seguido está ao vivo agora"
+                : "Nenhuma live com esses filtros"}
           </h2>
           <p className="text-muted mx-auto mt-3 max-w-md text-sm leading-6">
             {followingOnly && !entries.length
               ? "Abra uma transmissão e toque em Seguir canal. Sua seleção fica salva neste navegador."
-              : `Experimente outro canal, idioma ou plataforma em ${categoryName(filters.category)}.`}
+              : followingOnly && !sourceStreams.length
+                ? "Sua lista continua salva. Confira os canais abaixo e atualize para consultar novamente."
+                : `Experimente outro canal, idioma ou plataforma em ${categoryName(filters.category)}.`}
           </p>
           <button
             type="button"
@@ -379,7 +385,7 @@ export function CatalogBrowser({
           </button>
         </div>
       )}
-      <CatalogStatus catalog={catalog} />
+      <CatalogStatus catalog={catalog} onRefresh={onRefresh} />
       {catalog.limited && (
         <p className="text-subtle mt-2 text-xs leading-5">
           Ordenação entre as lives retornadas pelas plataformas. A busca e os
