@@ -1,6 +1,12 @@
 "use client";
 
-import { CircleUserRound, Compass, Grid2X2, Heart } from "lucide-react";
+import {
+  CircleUserRound,
+  Clapperboard,
+  Compass,
+  Grid2X2,
+  Heart,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import type { ReactNode } from "react";
@@ -28,6 +34,12 @@ const navigation = [
     label: "Categorias",
     sideLabel: "Categorias",
     icon: Grid2X2,
+  },
+  {
+    href: "/clipes",
+    label: "Clipes",
+    sideLabel: "Clipes da Twitch",
+    icon: Clapperboard,
   },
   {
     href: "/perfil",
@@ -58,7 +70,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           aria-label="Navegação principal"
           className="hidden items-center gap-8 text-sm lg:flex"
         >
-          {navigation.slice(0, 3).map((item) => (
+          {navigation.slice(0, 4).map((item) => (
             <Link
               key={item.href}
               href={item.href}
@@ -92,7 +104,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         {!watching && (
           <aside className="border-border hidden flex-col border-r px-6 py-[1.875rem] lg:flex">
             <nav aria-label="Explorar" className="space-y-1">
-              {navigation.slice(0, 3).map((item) => (
+              {navigation.slice(0, 4).map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}

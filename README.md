@@ -50,6 +50,16 @@ Referências: [Twitch API](https://dev.twitch.tv/docs/api/reference/streams), [T
 
 As miniaturas são fornecidas pelas APIs; imagens indisponíveis recebem um marcador neutro. Os ícones de plataforma estão em `public/platforms/`.
 
+## Clipes da Twitch
+
+A rota `/clipes` inicia sem buscar ou mostrar clipes. Escolha um canal da Twitch seguido no Streamix neste navegador, ajuste o intervalo de datas de criação (dias em UTC) e clique em Buscar clipes. Também funciona com canais fora do ar, usando `TWITCH_CLIENT_ID` e `TWITCH_CLIENT_SECRET`. A lista não é importada dos seguidos da conta Twitch. Canais da Kick e do YouTube não entram nesta busca.
+
+A consulta usa lotes de até 10 canais e carrega até 100 clipes por canal a cada rodada, com paginação independente e resultados parciais quando um canal falha. Os cards aparecem em grupos de 24 para manter a tela leve. A Twitch limita a paginação de uma mesma consulta a aproximadamente 1.000 clipes por canal; para períodos muito movimentados, refine as datas. A seleção é mantida ao carregar mais resultados na mesma busca e pode ser exportada em JSON com links, créditos e referência da autorização de uso. Exporte antes de alterar os filtros. Esta etapa não analisa transmissões com IA, não monitora canais em segundo plano e não publica no YouTube.
+
+Para salvar MP4, configure `TWITCH_CLIPS_USER_TOKEN` em `.env.local`: um token de usuário do mesmo aplicativo, com `editor:manage:clips` ou `channel:manage:clips`, de um dono/editor autorizado para o canal. A credencial fica no servidor; um app token comum não concede acesso ao download. Tokens expirados precisam ser renovados. Referência: [Get Clips Download](https://dev.twitch.tv/docs/api/reference/clips#get-clips-download).
+
+Escolha a pasta no navegador (Chrome/Edge com File System Access em localhost ou HTTPS). Ela pode ser alterada e precisa ser escolhida novamente ao sair da página. A exportação JSON também funciona pela pasta de downloads padrão; o salvamento direto de vídeos depende do suporte à seleção de pasta. Arquivos de mesmo identificador serão substituídos. A autorização técnica da Twitch para baixar clipes é distinta da autorização do titular para republicá-los e monetizá-los no YouTube.
+
 ## Skills locais
 
 Instaladas em `.agents/skills/`, disponíveis para o Codex neste repositório a partir do próximo turno:

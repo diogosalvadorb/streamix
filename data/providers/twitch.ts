@@ -30,7 +30,7 @@ interface TwitchStream {
   thumbnail_url: string;
 }
 
-async function getToken() {
+export async function getTwitchAppToken() {
   "use cache";
   cacheLife({ stale: 0, revalidate: 1800, expire: 3500 });
   const result = await requestJson<{ access_token: string }>(
@@ -48,7 +48,7 @@ async function getToken() {
 }
 
 export async function getTwitchCategories(): Promise<string[]> {
-  const token = await getToken();
+  const token = await getTwitchAppToken();
   const games = await readTwitchPages<{ id: string; name: string }>(
     new URL("https://api.twitch.tv/helix/games/top?first=100"),
     (url) =>
@@ -67,7 +67,7 @@ export async function getTwitchStreams(
   categoryId: CategoryId | "todas",
   language = "todos",
 ): Promise<Stream[]> {
-  const token = await getToken();
+  const token = await getTwitchAppToken();
   const initialUrl = twitchStreamsUrl(categoryId, language);
   if (categoryId.startsWith("nome:")) {
     const games = new URL("https://api.twitch.tv/helix/games");
@@ -95,7 +95,7 @@ export async function getTwitchStreams(
 export async function getTwitchStream(
   channel: string,
 ): Promise<Stream | undefined> {
-  const token = await getToken();
+  const token = await getTwitchAppToken();
   const url = new URL("https://api.twitch.tv/helix/streams");
   url.searchParams.set("user_login", channel);
   const result = await requestJson<TwitchPage<TwitchStream>>(url, {
@@ -110,7 +110,7 @@ export async function getTwitchStream(
 export async function getTwitchFollowedStreams(
   channels: string[],
 ): Promise<Stream[]> {
-  const token = await getToken();
+  const token = await getTwitchAppToken();
   const url = new URL("https://api.twitch.tv/helix/streams");
   channels.forEach((channel) => url.searchParams.append("user_login", channel));
   const result = await requestJson<TwitchPage<TwitchStream>>(url, {
