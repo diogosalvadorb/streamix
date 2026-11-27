@@ -2,12 +2,13 @@ import "server-only";
 
 import { cacheLife } from "next/cache";
 
-import { imageUrl, requestJson } from "@/data/providers/http";
+import { imageUrl, optionalImageUrl, requestJson } from "@/data/providers/http";
 import { categories, type CategoryId, type Stream } from "@/lib/streams";
 
 interface TwitchStream {
   id: string;
   user_login: string;
+  user_id: string;
   user_name: string;
   game_id: string;
   title: string;
@@ -52,6 +53,27 @@ export async function getTwitchStreams(
       "Client-Id": process.env.TWITCH_CLIENT_ID!,
     },
   });
+  const profiles = new Map<string, string | null>();
+  const ids = [...new Set(result.data.map((item) => item.user_id))];
+  if (ids.length) {
+    const usersUrl = new URL("https://api.twitch.tv/helix/users");
+    ids.forEach((id) => usersUrl.searchParams.append("id", id));
+    try {
+      const users = await requestJson<{
+        data: { id: string; profile_image_url?: string }[];
+      }>(usersUrl, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Client-Id": process.env.TWITCH_CLIENT_ID!,
+        },
+      });
+      users.data.forEach((user) =>
+        profiles.set(user.id, optionalImageUrl(user.profile_image_url)),
+      );
+    } catch {
+      /* A missing profile image must not hide a live stream. */
+    }
+  }
   return result.data.flatMap((item) => {
     const category = categories.find(
       (entry) => entry.twitchId === item.game_id,
@@ -68,6 +90,7 @@ export async function getTwitchStreams(
         platform: "twitch",
         channel: item.user_login,
         channelName: item.user_name,
+        channelAvatar: profiles.get(item.user_id) ?? null,
         title: item.title,
         category: category.id,
         language: item.language,

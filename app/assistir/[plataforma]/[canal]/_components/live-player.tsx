@@ -2,8 +2,9 @@
 
 import { ExternalLink, Play, RotateCcw } from "lucide-react";
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 
+import { PlaybackFrame } from "@/app/assistir/[plataforma]/[canal]/_components/playback-frame";
 import { sourceUrl, type Stream } from "@/lib/streams";
 
 export function LivePlayer({ stream }: { stream: Stream }) {
@@ -11,6 +12,13 @@ export function LivePlayer({ stream }: { stream: Stream }) {
   const [failed, setFailed] = useState(false);
   const [tooSmall, setTooSmall] = useState(false);
   const player = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    return () => {
+      setUrl("");
+      setFailed(false);
+      setTooSmall(false);
+    };
+  }, []);
 
   function start() {
     setFailed(false);
@@ -44,13 +52,10 @@ export function LivePlayer({ stream }: { stream: Stream }) {
         className={`relative aspect-video overflow-hidden rounded-xl bg-black ${stream.platform === "twitch" ? "min-h-[18.75rem]" : "min-h-[13rem] lg:min-h-[18.75rem]"}`}
       >
         {url && !failed ? (
-          <iframe
+          <PlaybackFrame
             key={url}
             src={url}
             title={`Transmissão de ${stream.channelName}`}
-            allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
-            allowFullScreen
-            referrerPolicy="strict-origin-when-cross-origin"
             onError={() => setFailed(true)}
             className="absolute inset-0 size-full border-0"
           />

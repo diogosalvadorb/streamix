@@ -7,6 +7,7 @@ import { useState } from "react";
 import { ChatPanel } from "@/app/assistir/[plataforma]/[canal]/_components/chat-panel";
 import { LivePlayer } from "@/app/assistir/[plataforma]/[canal]/_components/live-player";
 import { CatalogStatus } from "@/components/catalog-status";
+import { ChannelAvatar } from "@/components/channel-avatar";
 import { FollowButton } from "@/components/following";
 import { PlatformIcon } from "@/components/platform-icon";
 import { StreamCard } from "@/components/stream-card";
@@ -96,8 +97,12 @@ export function WatchView({
         <section className="min-w-0">
           <LivePlayer key={`${stream.platform}:${stream.id}`} stream={stream} />
           <div className="mt-5 flex items-start justify-between gap-3">
-            <div className="bg-avatar text-accent hidden size-12 shrink-0 place-items-center rounded-full font-semibold lg:grid">
-              {Array.from(stream.channelName)[0]?.toUpperCase()}
+            <div className="hidden lg:block">
+              <ChannelAvatar
+                name={stream.channelName}
+                src={stream.channelAvatar}
+                size="large"
+              />
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-muted mb-3 flex justify-between gap-3 text-xs lg:hidden">
@@ -111,8 +116,11 @@ export function WatchView({
               </h1>
               <div className="mt-5 flex flex-wrap items-center justify-between gap-3 lg:mt-2">
                 <div className="flex items-center gap-2.5">
-                  <span className="bg-avatar text-accent grid size-[2.125rem] shrink-0 place-items-center rounded-full text-sm font-semibold lg:hidden">
-                    {Array.from(stream.channelName)[0]?.toUpperCase()}
+                  <span className="lg:hidden">
+                    <ChannelAvatar
+                      name={stream.channelName}
+                      src={stream.channelAvatar}
+                    />
                   </span>
                   <div className="text-muted flex flex-wrap items-center gap-2 text-xs">
                     <span className="flex items-center gap-1 text-sm lg:text-xs">

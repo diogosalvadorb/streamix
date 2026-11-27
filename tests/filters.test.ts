@@ -10,6 +10,7 @@ const base: Stream = {
   platform: "twitch",
   channel: "test",
   channelName: "Tático",
+  channelAvatar: null,
   title: "Última partida",
   category: "valorant",
   language: "pt-BR",

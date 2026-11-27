@@ -1,10 +1,11 @@
 "use client";
 
-import { Check } from "lucide-react";
+import { Check, Eye } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 
+import { ChannelAvatar } from "@/components/channel-avatar";
 import { PlatformIcon } from "@/components/platform-icon";
 import { formatDuration, formatViewers, type Stream } from "@/lib/streams";
 
@@ -55,19 +56,15 @@ export function StreamCard({ stream, now }: { stream: Stream; now: string }) {
             <span className="bg-accent-foreground size-1 rounded-full" />
             AO VIVO
           </span>
-          <span className="bg-background/90 absolute right-2.5 bottom-2.5 rounded px-2 py-1 text-[0.6875rem] tabular-nums">
+          <span className="bg-background/90 absolute right-2.5 bottom-2.5 inline-flex items-center gap-1.5 rounded px-2 py-1 text-xs tabular-nums">
+            <Eye aria-hidden="true" className="size-3.5" />
             {stream.viewers === null
               ? "Público não informado"
               : `${formatViewers(stream.viewers)} espectadores`}
           </span>
         </div>
         <div className="mt-3 flex gap-2.5">
-          <span
-            aria-hidden="true"
-            className="bg-avatar text-accent grid size-[2.125rem] shrink-0 place-items-center rounded-full text-sm font-semibold"
-          >
-            {Array.from(stream.channelName)[0]?.toUpperCase()}
-          </span>
+          <ChannelAvatar name={stream.channelName} src={stream.channelAvatar} />
           <div className="min-w-0 flex-1">
             <h3 className="group-hover:text-accent line-clamp-2 text-[0.9375rem] leading-[1.45] font-semibold tracking-[-0.0125rem] lg:text-sm">
               {stream.title}
@@ -94,6 +91,15 @@ export function StreamCard({ stream, now }: { stream: Stream; now: string }) {
                 } as Record<string, string>
               )[stream.language.split("-")[0]] ?? "Idioma não informado"}{" "}
               · {formatDuration(stream.startedAt, now)}
+            </p>
+            <p className="text-muted mt-1.5 flex items-center gap-1.5 text-xs tabular-nums">
+              <Eye
+                aria-hidden="true"
+                className="text-accent size-3.5 shrink-0"
+              />
+              {stream.viewers === null
+                ? "Espectadores não informados"
+                : `${stream.viewers.toLocaleString("pt-BR")} ${stream.viewers === 1 ? "pessoa assistindo" : "pessoas assistindo"}`}
             </p>
           </div>
         </div>

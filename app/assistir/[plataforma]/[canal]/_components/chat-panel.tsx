@@ -3,6 +3,7 @@
 import { ExternalLink, MessageSquare } from "lucide-react";
 import { useState } from "react";
 
+import { PlaybackFrame } from "@/app/assistir/[plataforma]/[canal]/_components/playback-frame";
 import { PlatformIcon } from "@/components/platform-icon";
 import { platformNames, sourceUrl, type Stream } from "@/lib/streams";
 
@@ -36,7 +37,7 @@ export function ChatPanel({ stream }: { stream: Stream }) {
         Conversa da {platformNames[stream.platform]}
       </p>
       {url ? (
-        <iframe
+        <PlaybackFrame
           src={url}
           title={`Chat de ${stream.channelName}`}
           className="mt-4 min-h-[30rem] w-full flex-1 border-0"

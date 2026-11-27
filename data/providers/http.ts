@@ -16,11 +16,15 @@ export async function requestJson<T>(
 }
 
 export function imageUrl(value: string | undefined) {
+  return optionalImageUrl(value) ?? "/images/stream-unavailable.svg";
+}
+
+export function optionalImageUrl(value: string | undefined): string | null {
   try {
     const url = new URL(value ?? "");
     if (url.protocol === "https:") return url.toString();
   } catch {
     /* Missing images use the neutral application fallback. */
   }
-  return "/images/stream-unavailable.svg";
+  return null;
 }

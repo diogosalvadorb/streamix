@@ -2,12 +2,12 @@ import "server-only";
 
 import { cacheLife } from "next/cache";
 
-import { imageUrl, requestJson } from "@/data/providers/http";
+import { imageUrl, optionalImageUrl, requestJson } from "@/data/providers/http";
 import { categories, type CategoryId, type Stream } from "@/lib/streams";
 
 interface KickStream {
   id: string;
-  broadcaster_user: { username: string };
+  broadcaster_user: { username: string; profile_picture?: string };
   channel: { slug: string };
   category: { id: number; name: string };
   title: string;
@@ -100,6 +100,7 @@ export async function getKickStreams(
         platform: "kick",
         channel: item.channel.slug,
         channelName: item.broadcaster_user.username,
+        channelAvatar: optionalImageUrl(item.broadcaster_user.profile_picture),
         title: item.title,
         category: category.id,
         language: item.language_code,

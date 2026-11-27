@@ -51,6 +51,7 @@ export interface Stream {
   platform: Platform;
   channel: string;
   channelName: string;
+  channelAvatar: string | null;
   title: string;
   category: CategoryId;
   language: string;

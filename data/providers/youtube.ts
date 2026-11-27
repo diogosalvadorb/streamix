@@ -2,7 +2,7 @@ import "server-only";
 
 import { cacheLife } from "next/cache";
 
-import { imageUrl, requestJson } from "@/data/providers/http";
+import { imageUrl, optionalImageUrl, requestJson } from "@/data/providers/http";
 import { categories, type CategoryId, type Stream } from "@/lib/streams";
 
 interface YoutubeVideo {
@@ -52,6 +52,44 @@ async function getCategoryStreams(categoryId: CategoryId): Promise<Stream[]> {
     key: process.env.YOUTUBE_API_KEY!,
   }).toString();
   const result = await requestJson<{ items: YoutubeVideo[] }>(videosUrl);
+  const avatars = new Map<string, string | null>();
+  const channelIds = [
+    ...new Set(result.items.map((item) => item.snippet.channelId)),
+  ];
+  if (channelIds.length) {
+    const channelsUrl = new URL(
+      "https://www.googleapis.com/youtube/v3/channels",
+    );
+    channelsUrl.search = new URLSearchParams({
+      part: "snippet",
+      id: channelIds.join(","),
+      key: process.env.YOUTUBE_API_KEY!,
+    }).toString();
+    try {
+      const channels = await requestJson<{
+        items: {
+          id: string;
+          snippet: {
+            thumbnails?: {
+              default?: { url: string };
+              medium?: { url: string };
+            };
+          };
+        }[];
+      }>(channelsUrl);
+      channels.items.forEach((channel) =>
+        avatars.set(
+          channel.id,
+          optionalImageUrl(
+            channel.snippet.thumbnails?.medium?.url ??
+              channel.snippet.thumbnails?.default?.url,
+          ),
+        ),
+      );
+    } catch {
+      /* Keep live results when the channel profile request fails. */
+    }
+  }
   return result.items.flatMap((item) => {
     const live = item.liveStreamingDetails;
     if (!live?.actualStartTime || live.actualEndTime || !item.status.embeddable)
@@ -62,6 +100,7 @@ async function getCategoryStreams(categoryId: CategoryId): Promise<Stream[]> {
         platform: "youtube",
         channel: item.snippet.channelId,
         channelName: item.snippet.channelTitle,
+        channelAvatar: avatars.get(item.snippet.channelId) ?? null,
         title: item.snippet.title,
         category: categoryId,
         language:

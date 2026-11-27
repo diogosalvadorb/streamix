@@ -10,6 +10,8 @@ Agregador de lives da Twitch, YouTube e Kick, implementado em Next.js App Router
 - `/categorias`: jogos disponíveis e acesso às transmissões.
 - `/perfil`: informações do perfil local.
 
+Os cards exibem a foto real do canal e a quantidade de pessoas assistindo. Se a imagem não estiver disponível, usam a inicial do nome. Ao sair da tela de uma transmissão, o player é encerrado, inclusive quando o Next.js mantém a rota em cache; ao retornar, é necessário apertar Play novamente.
+
 A identidade visual segue o Doop: Inter, fundo escuro, acento lima, navegação inferior no mobile e sidebar no desktop. Os estilos usam Tailwind diretamente nos TSX, sem shadcn/ui. A configuração do Prettier segue o exemplo do Helpdesk Lab, com `prettier-plugin-tailwindcss` e sem opções adicionais.
 
 ## Integrações reais
