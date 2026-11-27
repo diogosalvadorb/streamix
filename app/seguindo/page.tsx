@@ -14,7 +14,7 @@ async function FollowingContent({ searchParams }: PageProps<"/seguindo">) {
     idioma: "todos",
     ...(await searchParams),
   });
-  const catalog = await getCatalog(filters.category);
+  const catalog = await getCatalog(filters.category, filters.language);
   return <CatalogBrowser catalog={catalog} filters={filters} followingOnly />;
 }
 

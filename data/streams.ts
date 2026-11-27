@@ -3,7 +3,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 
 import { getKickStreams } from "@/data/providers/kick";
-import { getTwitchStreams } from "@/data/providers/twitch";
+import { getTwitchStream, getTwitchStreams } from "@/data/providers/twitch";
 import { getYoutubeStreams } from "@/data/providers/youtube";
 import {
   type Catalog,
@@ -15,12 +15,16 @@ import {
 
 export async function getCatalog(
   requestedCategory: string = "valorant",
+  requestedLanguage: string = "todos",
 ): Promise<Catalog> {
   "use cache";
   cacheLife({ stale: 30, revalidate: 60, expire: 180 });
   const category: CategoryId | "todas" =
     requestedCategory === "todas" ? "todas" : getCategory(requestedCategory).id;
   cacheTag(`catalog:${category}`);
+  const language = ["pt", "en", "es"].includes(requestedLanguage)
+    ? requestedLanguage
+    : "todos";
   const updatedAt = new Date().toISOString();
   const providers = [
     {
@@ -28,7 +32,7 @@ export async function getCatalog(
       configured: Boolean(
         process.env.TWITCH_CLIENT_ID && process.env.TWITCH_CLIENT_SECRET,
       ),
-      load: getTwitchStreams,
+      load: (id: CategoryId | "todas") => getTwitchStreams(id, language),
     },
     {
       platform: "youtube" as const,
@@ -79,12 +83,21 @@ export async function getStream(
   category: string,
 ) {
   const catalog = await getCatalog(category);
-  const stream = catalog.streams.find(
+  let stream = catalog.streams.find(
     (item) =>
       item.platform === platform &&
       (item.platform === "youtube"
         ? item.id === channel
         : item.channel === channel),
   );
+  // A channel opened from a language-filtered catalog may be outside the
+  // global sample. Resolve it directly instead of reporting an offline live.
+  if (!stream && platform === "twitch") {
+    try {
+      stream = await getTwitchStream(channel);
+    } catch {
+      /* Preserve the existing unavailable state. */
+    }
+  }
   return { stream, catalog };
 }

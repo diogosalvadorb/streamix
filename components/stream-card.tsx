@@ -44,7 +44,7 @@ export function StreamCard({ stream, now }: { stream: Stream; now: string }) {
             src={stream.thumbnail}
             alt={`Prévia de ${stream.channelName}`}
             fill
-            sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw"
+            sizes="(max-width: 639px) 100vw, (max-width: 1279px) 50vw, 25vw"
             className="object-cover"
             unoptimized
             onError={(event) => {

@@ -78,8 +78,14 @@ export function CatalogBrowser({
     catalog.updatedAt,
   );
   const category = getCategory(filters.category);
-  const page = Math.max(1, Math.min(100, Number(params.get("pagina")) || 1));
-  const visible = results.slice(0, page * 6);
+  const page = Math.max(
+    1,
+    Math.min(
+      Math.ceil(results.length / 12) || 1,
+      Math.floor(Number(params.get("pagina")) || 1),
+    ),
+  );
+  const visible = results.slice(0, page * 12);
   const totalViewers = results.reduce(
     (sum, stream) => sum + (stream.viewers ?? 0),
     0,
@@ -322,7 +328,7 @@ export function CatalogBrowser({
       )}
       {visible.length ? (
         <div
-          className={`grid grid-cols-1 gap-x-[1.125rem] gap-y-7 sm:grid-cols-2 xl:grid-cols-3 ${pending ? "opacity-60" : ""}`}
+          className={`grid grid-cols-1 gap-x-[1.125rem] gap-y-7 sm:grid-cols-2 xl:grid-cols-4 ${pending ? "opacity-60" : ""}`}
         >
           {visible.map((stream) => (
             <StreamCard

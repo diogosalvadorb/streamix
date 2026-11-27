@@ -14,7 +14,7 @@ async function ExploreResults({
   searchParams: Promise<QueryParams>;
 }) {
   const filters = parseFilters(await searchParams);
-  const catalog = await getCatalog(filters.category);
+  const catalog = await getCatalog(filters.category, filters.language);
   return <CatalogBrowser catalog={catalog} filters={filters} />;
 }
 

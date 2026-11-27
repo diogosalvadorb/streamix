@@ -4,6 +4,11 @@ import { cacheLife } from "next/cache";
 
 import { imageUrl, optionalImageUrl, requestJson } from "@/data/providers/http";
 import { categories, type CategoryId, type Stream } from "@/lib/streams";
+import {
+  readTwitchPages,
+  type TwitchPage,
+  twitchStreamsUrl,
+} from "@/lib/twitch-pagination";
 
 interface TwitchStream {
   id: string;
@@ -37,44 +42,68 @@ async function getToken() {
 
 export async function getTwitchStreams(
   categoryId: CategoryId | "todas",
+  language = "todos",
 ): Promise<Stream[]> {
   const token = await getToken();
+  const streams = await readTwitchPages(
+    twitchStreamsUrl(categoryId, language),
+    (url) =>
+      requestJson<TwitchPage<TwitchStream>>(url, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Client-Id": process.env.TWITCH_CLIENT_ID!,
+        },
+      }),
+  );
+  return normalizeStreams(streams, token);
+}
+
+export async function getTwitchStream(
+  channel: string,
+): Promise<Stream | undefined> {
+  const token = await getToken();
   const url = new URL("https://api.twitch.tv/helix/streams");
-  url.searchParams.set("first", "100");
-  const selected = categories.filter(
-    (category) => categoryId === "todas" || category.id === categoryId,
-  );
-  selected.forEach((category) =>
-    url.searchParams.append("game_id", category.twitchId),
-  );
-  const result = await requestJson<{ data: TwitchStream[] }>(url, {
+  url.searchParams.set("user_login", channel);
+  const result = await requestJson<TwitchPage<TwitchStream>>(url, {
     headers: {
       Authorization: `Bearer ${token}`,
       "Client-Id": process.env.TWITCH_CLIENT_ID!,
     },
   });
+  return (await normalizeStreams(result.data, token))[0];
+}
+
+async function normalizeStreams(
+  streams: TwitchStream[],
+  token: string,
+): Promise<Stream[]> {
   const profiles = new Map<string, string | null>();
-  const ids = [...new Set(result.data.map((item) => item.user_id))];
-  if (ids.length) {
-    const usersUrl = new URL("https://api.twitch.tv/helix/users");
-    ids.forEach((id) => usersUrl.searchParams.append("id", id));
-    try {
-      const users = await requestJson<{
-        data: { id: string; profile_image_url?: string }[];
-      }>(usersUrl, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Client-Id": process.env.TWITCH_CLIENT_ID!,
-        },
-      });
-      users.data.forEach((user) =>
-        profiles.set(user.id, optionalImageUrl(user.profile_image_url)),
-      );
-    } catch {
-      /* A missing profile image must not hide a live stream. */
-    }
-  }
-  return result.data.flatMap((item) => {
+  const ids = [...new Set(streams.map((item) => item.user_id))];
+  const batches: string[][] = [];
+  for (let index = 0; index < ids.length; index += 100)
+    batches.push(ids.slice(index, index + 100));
+  await Promise.all(
+    batches.map(async (batch) => {
+      const usersUrl = new URL("https://api.twitch.tv/helix/users");
+      batch.forEach((id) => usersUrl.searchParams.append("id", id));
+      try {
+        const users = await requestJson<{
+          data: { id: string; profile_image_url?: string }[];
+        }>(usersUrl, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Client-Id": process.env.TWITCH_CLIENT_ID!,
+          },
+        });
+        users.data.forEach((user) =>
+          profiles.set(user.id, optionalImageUrl(user.profile_image_url)),
+        );
+      } catch {
+        /* A missing profile image must not hide a live stream. */
+      }
+    }),
+  );
+  return streams.flatMap((item) => {
     const category = categories.find(
       (entry) => entry.twitchId === item.game_id,
     );

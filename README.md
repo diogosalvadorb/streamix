@@ -35,10 +35,10 @@ As credenciais permanecem no servidor. As fontes são consultadas em paralelo; f
 
 Limites das integrações:
 
-- Twitch: seleção de até 100 lives dos jogos escolhidos; token de aplicação em cache.
+- Twitch: até 10 páginas de 100 lives por consulta, usando os cursores da API. Português, inglês e espanhol são filtrados na origem antes da paginação; os demais filtros refinam a seleção recebida. Perfis são consultados em lotes de até 100 usuários. O token de aplicação fica em cache.
 - YouTube: até 50 resultados por jogo, seguidos de consulta de detalhes. A categoria é inferida da pesquisa pelo jogo; o YouTube não fornece o mesmo filtro de jogo da Twitch. Idiomas ausentes ficam como não informados, sem inventar português. Resultados reutilizados por 5 minutos para reduzir consumo de cota.
 - Kick: API v2, até 1.000 resultados por consulta. A API retorna lives por início; a aplicação ordena a seleção por espectadores.
-- O catálogo é reutilizado por 60 segundos; os filtros refinam os resultados recebidos, sem garantir cobertura de todas as lives existentes. “Carregar mais” revela a seleção já obtida, sem paginação remota adicional.
+- O catálogo é reutilizado por 60 segundos, separadamente por categoria e idioma; os filtros refinam os resultados recebidos, sem garantir cobertura de todas as lives existentes. “Carregar mais” revela mais 12 lives da seleção já obtida. A grade usa uma coluna no celular, duas em telas intermediárias e quatro no desktop a partir de 1280px.
 - Players e chats obedecem às restrições das plataformas, autenticação, disponibilidade e bloqueios do navegador. O player Twitch exige `parent` com o hostname atual e dimensões mínimas de 400 × 300; em telas menores, use a alternativa de origem. O chat Kick abre na origem.
 - A reprodução e o login nos chats dependem dos serviços de origem; uma resposta válida da API não garante que um embed esteja disponível em todos os navegadores.
 
