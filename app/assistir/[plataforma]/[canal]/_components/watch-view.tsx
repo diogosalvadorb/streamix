@@ -47,7 +47,7 @@ export function WatchView({
 
   return (
     <main
-      className={`mx-auto w-full p-5 lg:px-8 lg:py-6 ${cinema ? "max-w-none" : "max-w-[84rem]"}`}
+      className={`mx-auto w-full p-5 lg:px-8 lg:py-6 ${cinema ? "max-w-none" : "max-w-336"}`}
     >
       <div className="mb-5 flex items-center justify-between gap-3">
         <Link
@@ -200,7 +200,7 @@ export function WatchView({
                 Mais lives de {category.name}
               </span>
             </div>
-            <div className="grid gap-x-[1.125rem] gap-y-7 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid gap-x-4.5 gap-y-7 sm:grid-cols-2 xl:grid-cols-3">
               {related.map((item) => (
                 <StreamCard
                   key={`${item.platform}:${item.id}`}

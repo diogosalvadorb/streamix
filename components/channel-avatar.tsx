@@ -15,7 +15,7 @@ export function ChannelAvatar({
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   return (
     <span
-      className={`bg-avatar text-accent relative grid shrink-0 place-items-center overflow-hidden rounded-full font-semibold ${size === "large" ? "size-12" : "size-[2.125rem] text-sm"}`}
+      className={`bg-avatar text-accent relative grid shrink-0 place-items-center overflow-hidden rounded-full font-semibold ${size === "large" ? "size-12" : "size-8.5 text-sm"}`}
     >
       {src && src !== failedSrc ? (
         <Image
